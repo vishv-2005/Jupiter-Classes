@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Jupiter Brand Colors - Official Royal Navy & Metallic Gold */
+  --jupiter-primary: #1B2A4A;
+  --jupiter-primary-light: #243760;
+  --jupiter-primary-dark: #0A1120;
+  --jupiter-accent: #C9A96E;
+  --jupiter-accent-light: #D4B87D;
+  --jupiter-accent-dark: #9A7639;
+  --jupiter-success: #10B981;
+  --jupiter-warning: #D97706;
+  --jupiter-danger: #EF4444;
+  --jupiter-bg: #F8FAFC;
+  --jupiter-bg-dark: #0F172A;
+
+  /* Spacing & Sizing */
+  --touch-min: 48px;
+  --radius: 12px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-jupiter-bg-light text-gray-900 font-sans antialiased;
+    min-height: 100dvh;
+  }
+
+  /* Improve touch targets globally */
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply outline-none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Focus-visible for accessibility */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply ring-2 ring-jupiter-accent ring-offset-2 rounded-lg;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-gray-400;
+  }
+
+  /* Prevent overscroll bounce on mobile */
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+@layer components {
+  .jupiter-container {
+    @apply w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .jupiter-card {
+    @apply bg-white rounded-jupiter shadow-jupiter p-4 sm:p-6;
+  }
+
+  .jupiter-gradient {
+    @apply bg-gradient-to-br from-jupiter-primary to-jupiter-primary-light;
+  }
+
+  .jupiter-text-gradient {
+    @apply bg-gradient-to-r from-jupiter-primary to-jupiter-accent bg-clip-text text-transparent;
+  }
+}
+
+@layer utilities {
+  .safe-area-inset {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
