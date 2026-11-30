@@ -1,0 +1,14 @@
+node_modules/
+node_modules.previous/
+.next/
+handoff/
+DATA/
+next-env.d.ts
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+!.env.example
+*.log
+.DS_Store
