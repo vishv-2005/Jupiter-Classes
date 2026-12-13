@@ -41,7 +41,7 @@ export default function RootLayout({
         {hasPublicSupabaseConfig() ? (
           <AuthProvider><ToastProvider>{children}</ToastProvider></AuthProvider>
         ) : children}
-        <script src="/register-sw.js" defer />
+        <script src={process.env.NODE_ENV === 'development' ? '/register-sw.js?mode=development&v=4' : '/register-sw.js?v=4'} defer />
       </body>
     </html>
   )

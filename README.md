@@ -45,10 +45,29 @@ Apply the migrations in order through the Supabase CLI or SQL editor:
 2. `supabase/migrations/002_production_hardening.sql`
 3. `supabase/migrations/003_data_api_grants.sql`
 4. `supabase/migrations/004_teacher_parent_access.sql`
+5. `supabase/migrations/005_allow_unlinked_students.sql`
 
 Wait for all migrations to complete before exposing the portal. Migration 002 removes client-controlled role assignment, tightens row-level security, adds normalized teacher/timetable tables, protects profile security fields, forces RLS, and installs the atomic fee-payment function. Migration 003 explicitly grants the Data API permissions used by the portal so fresh projects can use opt-in table exposure.
 
 Migration 004 limits teacher access to assigned batches and pending balances. Existing teacher balance access is enabled by the migration and can be switched off in **Institute settings**. Assign each faculty member to their batches in **Batches**. Share only the accounts each person needs.
+
+### Import the local batch rosters
+
+On the Linux machine running the native Supabase stack, restart the existing database and the portal from the project directory:
+
+```bash
+env SUPABASE_EXPERIMENTAL_STACK_ENABLED=1 SUPABASE_TELEMETRY_DISABLED=1 npx --yes supabase@3.6.0 stack start --runtime native --preparation on-demand
+./node_modules/.bin/next dev --webpack --hostname 127.0.0.1
+```
+
+With the local Supabase stack running and all migrations applied, preview and import the institute's workbooks from the private `Batches/` directory:
+
+```bash
+node scripts/import-local-batches.mjs
+node scripts/import-local-batches.mjs --apply
+```
+
+The import uses `psql` to connect to the local Supabase database at `127.0.0.1:54322`. Set `JUPITER_LOCAL_PSQL` to the client executable if it is outside your PATH. The import uses workbook serial numbers to assign enrollment IDs for the 2026–27 roster. It skips blank names, keeps the first usable contact number, and leaves parent accounts unlinked. Newly created batches use the database's GSEB default because the sheets have no board column.
 
 ## Teacher and parent access
 

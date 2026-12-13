@@ -3,6 +3,7 @@ node_modules.previous/
 .next/
 handoff/
 DATA/
+/Batches/
 next-env.d.ts
 coverage/
 *.tsbuildinfo

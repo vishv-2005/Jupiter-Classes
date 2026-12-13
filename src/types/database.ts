@@ -58,7 +58,7 @@ export interface Database {
       students: Table<{
         id: string
         enrollment_number: string | null
-        parent_profile_id: string
+        parent_profile_id: string | null
         full_name: string
         standard: StandardType
         board: BoardType

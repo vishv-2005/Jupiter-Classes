@@ -69,6 +69,10 @@ const nextConfig = {
           },
         ],
       },
+      ...['/register-sw.js', '/sw.js'].map((source) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }],
+      })),
       {
         source: '/manifest.json',
         headers: [
