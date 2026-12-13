@@ -1,13 +1,14 @@
 import { assignBatchTeacher, createBatch, enrollStudent, unassignBatchTeacher } from '../actions'
 import { requireCurrentProfile } from '@/lib/auth-server'
 import { buttonClass, Empty, Field, inputClass, PageTitle, Panel, StatusBadge } from '@/components/ui/production'
+import { StudentPicker } from '@/components/ui/student-picker'
 
 export default async function BatchesPage() {
   const { supabase, profile } = await requireCurrentProfile()
   const [{ data: batches, error }, { data: teachers }, { data: students }, { data: enrollments }, { data: assignments }] = await Promise.all([
     supabase.from('batches').select('*').order('standard').order('name'),
     supabase.from('profiles').select('id, full_name').eq('role', 'teacher').eq('is_active', true).order('full_name'),
-    profile.role === 'admin' ? supabase.from('students').select('id, full_name, enrollment_number').eq('is_active', true).order('full_name') : Promise.resolve({ data: [] }),
+    profile.role === 'admin' ? supabase.from('students').select('id, full_name, enrollment_number, standard').eq('is_active', true).order('full_name') : Promise.resolve({ data: [] }),
     supabase.from('batch_students').select('batch_id, student_id').eq('is_active', true),
     profile.role === 'admin' ? supabase.from('batch_teachers').select('id, batch_id, teacher_profile_id') : { data: [] },
   ])
@@ -48,10 +49,10 @@ export default async function BatchesPage() {
       ) : null}
       {profile.role === 'admin' && batches?.length && students?.length ? (
         <Panel title="Enroll student in batch">
-          <form action={enrollStudent} className="grid gap-4 md:grid-cols-3">
+          <form action={enrollStudent} className="max-w-2xl space-y-4">
             <Field label="Batch"><select className={inputClass} name="batchId" required>{batches.map((batch) => <option key={batch.id} value={batch.id}>{batch.name}</option>)}</select></Field>
-            <Field label="Student"><select className={inputClass} name="studentId" required>{students.map((student) => <option key={student.id} value={student.id}>{student.full_name} · {student.enrollment_number}</option>)}</select></Field>
-            <div className="flex items-end"><button className={buttonClass} type="submit">Enroll</button></div>
+            <StudentPicker students={students} />
+            <button className={buttonClass} type="submit">Enroll student</button>
           </form>
         </Panel>
       ) : null}

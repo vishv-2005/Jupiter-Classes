@@ -2,6 +2,7 @@ import { createFeeRecord, recordFeePayment } from '../actions'
 import Link from 'next/link'
 import { requireCurrentProfile } from '@/lib/auth-server'
 import { buttonClass, Empty, Field, inputClass, PageTitle, Panel, StatusBadge } from '@/components/ui/production'
+import { StudentPicker } from '@/components/ui/student-picker'
 
 export default async function FeesPage() {
   const { supabase, profile } = await requireCurrentProfile()
@@ -34,12 +35,13 @@ export default async function FeesPage() {
   }
   const [{ data: records, error }, { data: students }, { data: payments }] = await Promise.all([
     supabase.from('fee_records').select('*').order('due_date', { ascending: false }),
-    supabase.from('students').select('id, full_name, enrollment_number').eq('is_active', true).order('full_name'),
+    supabase.from('students').select('id, full_name, enrollment_number, standard').eq('is_active', true).order('full_name'),
     supabase.from('fee_payments').select('*').order('created_at', { ascending: false }).limit(100),
   ])
   if (error) throw new Error(error.message)
   const studentMap = new Map(students?.map((student) => [student.id, student]))
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
+  const currentPeriod = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', month: 'long', year: 'numeric' }).format(new Date())
   const totalOutstanding = (records ?? []).reduce((sum, record) => sum + Number(record.balance), 0)
 
   return (
@@ -47,12 +49,14 @@ export default async function FeesPage() {
       <PageTitle title={profile.role === 'parent_student' ? 'Fees and receipts' : 'Fee ledger'} description={`Review fee balances and payment receipts. Outstanding ₹${totalOutstanding.toLocaleString('en-IN')}`} />
       {profile.role === 'admin' && students?.length ? (
         <Panel title="Create fee record">
-          <form action={createFeeRecord} className="grid gap-4 md:grid-cols-3 xl:grid-cols-5">
-            <Field label="Student"><select className={inputClass} name="studentId" required>{students.map((student) => <option key={student.id} value={student.id}>{student.full_name} · {student.enrollment_number}</option>)}</select></Field>
-            <Field label="Period"><input className={inputClass} name="period" required placeholder="November 2026" maxLength={50} /></Field>
-            <Field label="Total"><input className={inputClass} name="total" type="number" min="0" max="1000000" step="0.01" required /></Field>
-            <Field label="Discount"><input className={inputClass} name="discount" type="number" min="0" max="1000000" step="0.01" defaultValue="0" required /></Field>
-            <Field label="Due date"><input className={inputClass} name="dueDate" type="date" defaultValue={today} required /></Field>
+          <form action={createFeeRecord} className="space-y-4">
+            <StudentPicker students={students} />
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <Field label="Period"><input className={inputClass} name="period" required placeholder={currentPeriod} maxLength={50} /></Field>
+              <Field label="Due date"><input className={inputClass} name="dueDate" type="date" defaultValue={today} required /></Field>
+              <Field label="Total (₹)"><input className={inputClass} name="total" type="number" min="0" max="1000000" step="0.01" required /></Field>
+              <Field label="Discount (₹)"><input className={inputClass} name="discount" type="number" min="0" max="1000000" step="0.01" defaultValue="0" required /></Field>
+            </div>
             <button className={buttonClass} type="submit">Create fee record</button>
           </form>
         </Panel>
